@@ -1,0 +1,253 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Workspace = game:GetService("Workspace")
+local TeleportService = game:GetService("TeleportService")
+
+local LP = Players.LocalPlayer
+if not LP then return end
+
+local PlayerGui = LP:WaitForChild("PlayerGui")
+
+local Sc = Instance.new("ScreenGui")
+Sc.Name = "Practice"
+Sc.ResetOnSpawn = false
+Sc.Parent = PlayerGui
+
+local fr = Instance.new("Frame")
+fr.Parent = Sc
+fr.Size = UDim2.new(0, 190, 0, 190)
+fr.Position = UDim2.new(0.5,  -110, 0.5,  -76)
+fr.BackgroundColor3 = Color3.fromRGB(12, 16, 35)
+fr.BackgroundTransparency = 0.5
+fr.Draggable = true
+fr.Active = true
+
+local Cr = Instance.new("UICorner")
+Cr.CornerRadius = UDim.new(0, 12)
+Cr.Parent = fr
+
+local St = Instance.new("UIStroke")
+St.Thickness = 2
+St.Color = Color3.new(1, 1, 1)
+St.Parent = fr
+
+local gr = Instance.new("UIGradient")
+gr.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 30, 80)),
+	ColorSequenceKeypoint.new(0.4, Color3.fromRGB(0, 120, 255)),
+	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
+	ColorSequenceKeypoint.new(0.6, Color3.fromRGB(0, 120, 255)),
+	ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 30, 80))
+})
+gr.Parent = St
+
+local fa = Instance.new("Frame")
+fa.Size = UDim2.new(1,0,0,30)
+fa.BackgroundColor3 = Color3.fromRGB(10,15,30)
+fa.Parent = fr
+
+local Corner = Instance.new("UICorner")
+Corner.CornerRadius = UDim.new(0,14) 
+Corner.Parent = fa
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1,-56,1,0)
+Title.Position = UDim2.new(0,30,0,0)
+Title.BackgroundTransparency = 1
+Title.Text = "Martin Helper"
+Title.TextSize = 16
+Title.Font = Enum.Font.Arcade
+Title.TextColor3 = Color3.fromRGB(255,255,255)
+Title.Parent = fa
+
+local Btn = Instance.new("TextButton")
+Btn.Size = UDim2.new(0.8, 0, 0, 36)
+Btn.Position = UDim2.new(0.1, 0, 0.4, 0)
+Btn.Parent = fr 
+Btn.Text = "Kick"
+Btn.TextSize = 14
+Btn.Font = Enum.Font.Arcade
+Btn.TextColor3 = Color3.fromRGB(255,255,255)
+Btn.BackgroundColor3 = Color3.fromRGB(25,25,25)
+Btn.BackgroundTransparency = 0
+
+local Ca = Instance.new("UICorner") 
+Ca.CornerRadius = UDim.new(0,12)
+Ca.Parent = Btn
+
+Btn.MouseButton1Click:Connect(function()
+ LP:Kick("RECUERDA PONER LO QUE ROBASTE EN STEALS")
+ end)
+
+local Bt = Instance.new("TextButton")
+Bt.Size = UDim2.new(0.8,0,0,36)
+Bt.Position = UDim2.new(0.1,0,0.6,0)
+Bt.Parent = fr
+Bt.Text = "reset"
+Bt.TextSize = 14
+Bt.TextColor3 = Color3.fromRGB(255,255,255)
+Bt.Font = Enum.Font.Arcade
+Bt.BackgroundColor3 = Color3.fromRGB(255,0,0) 
+Bt.BackgroundTransparency = 0
+
+local T = Instance.new("UICorner")
+T.CornerRadius = UDim.new(0,12)
+T.Parent = Bt
+
+Bt.MouseButton1Click:Connect(function()
+local Character = LP.Character or LP.CharacterAdded:Wait()
+local Humanoid = Character:FindFirstChildOfClass("Humanoid")
+if Humanoid then 
+Humanoid.Health = 0
+   end
+end)
+
+local U = Instance.new("TextButton")
+U.Size = UDim2.new(0.8,0,0,36)
+U.Position = UDim2.new(0.1,0,0.2,0)
+U.Parent = fr
+U.Text = "Rejoin"
+U.TextSize = 14
+U.TextColor3 = Color3.fromRGB(255,255,255)
+U.Font = Enum.Font.Arcade
+U.BackgroundColor3 = Color3.fromRGB(25,25,25)
+U.BackgroundTransparency = 0 
+
+U.MouseButton1Click:Connect(function()
+ TeleportService:Teleport(game.PlaceId, LP)
+end)
+
+local N = Instance.new("UICorner")
+N.CornerRadius = UDim.new(0,12) 
+N.Parent = U
+
+local xrayEnabled = false
+local xrayConnection = nil
+local originalDecorationsTransparency = {}
+local XRayTransparency = 0.6 --Cambia este valor entre 0 y 1
+
+local function startXRay()
+    if xrayConnection then
+        xrayConnection:Disconnect()
+        xrayConnection = nil
+    end
+    
+    local Plots = workspace:FindFirstChild("Plots")
+    if Plots then
+        for _, Plot in ipairs(Plots:GetChildren()) do
+            if Plot:IsA("Model") and Plot:FindFirstChild("Decorations") then
+                for _, Part in ipairs(Plot.Decorations:GetDescendants()) do
+                    if Part:IsA("BasePart") then
+                        if originalDecorationsTransparency[Part] == nil then
+                            originalDecorationsTransparency[Part] = Part.Transparency
+                        end
+                        Part.Transparency = XRayTransparency
+                    end
+                end
+            end
+        end
+    end
+    
+    xrayConnection = RunService.Heartbeat:Connect(function()
+        local Plots = workspace:FindFirstChild("Plots")
+        if Plots then
+            for _, Plot in ipairs(Plots:GetChildren()) do
+                if Plot:IsA("Model") and Plot:FindFirstChild("Decorations") then
+                    for _, Part in ipairs(Plot.Decorations:GetDescendants()) do
+                        if Part:IsA("BasePart") then
+                            Part.Transparency = XRayTransparency
+                        end
+                    end
+                end
+            end
+        end
+    end)
+    
+    xrayEnabled = true
+    print("X-Ray ACTIVADO | Transparencia: " .. XRayTransparency)
+end
+
+local function stopXRay()
+    if xrayConnection then
+        xrayConnection:Disconnect()
+        xrayConnection = nil
+    end
+    
+    local Plots = workspace:FindFirstChild("Plots")
+    if Plots then
+        for _, Plot in ipairs(Plots:GetChildren()) do
+            if Plot:IsA("Model") and Plot:FindFirstChild("Decorations") then
+                for _, Part in ipairs(Plot.Decorations:GetDescendants()) do
+                    if Part:IsA("BasePart") then
+                        local originalTrans = originalDecorationsTransparency[Part]
+                        if originalTrans ~= nil then
+                            Part.Transparency = originalTrans
+                        else
+                            Part.Transparency = 0
+                        end
+                    end
+                end
+            end
+        end
+    end
+    
+    xrayEnabled = false
+    print("X-Ray DESACTIVADO")
+end
+
+startXRay()
+
+local baseEspInstances = {}
+local espBaseThread
+local function createBaseESP(plot, mainPart)
+    if baseEspInstances[plot.Name] then
+        baseEspInstances[plot.Name]:Destroy()
+    end
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "rznnq" .. plot.Name
+    billboard.Size = UDim2.new(0, 50, 0, 25)
+    billboard.StudsOffset = Vector3.new(0, 5, 0)
+    billboard.AlwaysOnTop = true
+    billboard.Adornee = mainPart
+    billboard.MaxDistance = 1000
+    billboard.Parent = plot
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, 0, 1, 0)
+    label.BackgroundTransparency = 1
+    label.TextScaled = true
+    label.Font = Enum.Font.Arcade
+    label.TextColor3 = Color3.fromRGB(255, 255, 255)
+    label.TextStrokeTransparency = 0
+    label.TextStrokeColor3 = Color3.new(0, 0, 0)
+    label.Parent = billboard
+    baseEspInstances[plot.Name] = billboard
+    return billboard
+end
+local function updateBaseESP()
+local plotsFolder = Workspace:WaitForChild("Plots")
+    if not plotsFolder then return end
+
+    for _, plot in ipairs(plotsFolder:GetChildren()) do
+        local purchases = plot:FindFirstChild("Purchases")
+        local plotBlock = purchases and purchases:FindFirstChild("PlotBlock")
+        local mainPart = plotBlock and plotBlock:FindFirstChild("Main")
+        local billboard = baseEspInstances[plot.Name]
+
+        local timeLabel = mainPart
+            and mainPart:FindFirstChild("BillboardGui")
+            and mainPart.BillboardGui:FindFirstChild("RemainingTime")
+
+        if timeLabel and mainPart then
+            billboard = billboard or createBaseESP(plot, mainPart)
+            local label = billboard:FindFirstChildWhichIsA("TextLabel")
+            if label then
+                label.Text = timeLabel.Text
+            end
+        elseif billboard then
+            billboard:Destroy()
+            baseEspInstances[plot.Name] = nil
+        end
+    end
+end
+espBaseThread = RunService.RenderStepped:Connect(updateBaseESP)
