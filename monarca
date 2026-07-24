@@ -32,16 +32,6 @@ St.Thickness = 2
 St.Color = Color3.new(1, 1, 1)
 St.Parent = fr
 
-local gr = Instance.new("UIGradient")
-gr.Color = ColorSequence.new({
-	ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 30, 80)),
-	ColorSequenceKeypoint.new(0.4, Color3.fromRGB(0, 120, 255)),
-	ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 255, 255)),
-	ColorSequenceKeypoint.new(0.6, Color3.fromRGB(0, 120, 255)),
-	ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 30, 80))
-})
-gr.Parent = St
-
 local fa = Instance.new("Frame")
 fa.Size = UDim2.new(1,0,0,30)
 fa.BackgroundColor3 = Color3.fromRGB(10,15,30)
